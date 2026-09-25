@@ -1,0 +1,43 @@
+# A three-cell cluster.
+#
+#   docker compose -f deploy/docker-compose.yml up --build -d
+#   CELLS=cell-0=localhost:7010,cell-1=localhost:7011,cell-2=localhost:7012
+#   ./build/stratactl --cells "$CELLS" ping
+#
+# Three cells with replication 2 is the smallest topology where losing one still
+# leaves every partition readable.
+services:
+  cell-0:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      STRATA_CELL_ID: cell-0
+      STRATA_PORT: 7010
+    ports: ["7010:7010"]
+    volumes: ["cell0-data:/data"]
+
+  cell-1:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      STRATA_CELL_ID: cell-1
+      STRATA_PORT: 7011
+    ports: ["7011:7011"]
+    volumes: ["cell1-data:/data"]
+
+  cell-2:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      STRATA_CELL_ID: cell-2
+      STRATA_PORT: 7012
+    ports: ["7012:7012"]
+    volumes: ["cell2-data:/data"]
+
+volumes:
+  cell0-data:
+  cell1-data:
+  cell2-data:
