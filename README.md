@@ -89,25 +89,6 @@ a claim, not a property. Five failpoints compile into the cell and are armed at
 runtime, and the cluster suite asserts the answer is identical with and without
 each one — driving the same request dispatcher the daemon uses.
 
-## The job this was built against
-
-Oracle Exadata Storage Server, Principal Software Developer (C/C++, Java,
-distributed systems). Each responsibility, where it lives, and what demonstrates
-it:
-
-| Responsibility | Where | Evidence |
-|---|---|---|
-| Design and implement the storage IO data path | `src/io/`, `src/format/` | Positional reads with byte accounting; extents published by fsync-then-rename; per-chunk CRC32C so a single-column read is verifiable alone. `CorruptedChunkIsDetectedNotReturned`, `CorruptedIndexIsDetectedAtOpen` |
-| Offload features: Smart Scan | `src/scan/`, `src/cell/cell.cc` | Zone-map pruning, column-granular IO elimination, vectorized predicates, aggregate pushdown. 42 of 54 units skipped on a clustered predicate; `PruningNeverDropsQualifyingRows` checks the pruner against brute force |
-| Offload features: Smart File Creation | `Cell::CreateFile` | Capacity formatted at the cell; bytes avoided reported. `SmartFileCreationFormatsLocally` also asserts the extents are readable, not merely present |
-| Offload features: Smart Backup | `Cell::PlanBackup` | Per-extent versions and a segment watermark; an incremental straight after a full backup ships nothing. `IncrementalBackupShipsOnlyWhatChanged` |
-| Smart Flash Cache | `src/cache/` | DRAM over a real file-backed slab tier, checksummed slabs, scan-aware admission so a streaming scan cannot evict the working set, `KEEP` priority. `KeptEntriesOutliveOrdinaryOnesUnderPressure` |
-| Hybrid Columnar Compression | `src/compress/` | Frame-of-reference, delta, RLE, dictionary and bit packing chosen by measured cost. 4.76× on the benchmark dataset; bit packing round-trips at every width 0–64 |
-| Fault tolerance under unanticipated failures | `src/cluster/`, `src/common/status.cc` | Per-extent idempotence, mirror failover, retryability as a property of the error code, fail-fast on errors that would fail identically everywhere. 16 cluster tests, all under ASan/UBSan |
-| Distributed algorithms across a storage cluster | `src/cluster/` | Coprime-stride replica placement, observed-health membership, parallel fan-out, associative partial merge, merge-side `LIMIT` |
-| C/C++ and Java on Linux | `src/` (~6,300 lines C++ plus ~1,300 of tests and benchmarks), `java/` (~2,800 lines Java) | Cells in C++17, database tier in Java 21, one shared format specification |
-| Debugging complex systems problems | `docs/fault-tolerance.md` | A real use-after-free in server shutdown, found under AddressSanitizer, with the diagnosis and fix written up |
-
 ## Try it
 
 ```
